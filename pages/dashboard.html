@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Dashboard — TravelMind</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/pages.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <header id="app-header"></header>
+
+  <main class="container page-enter" style="padding-top:20px;">
+    <section class="dash-welcome">
+      <div>
+        <h1 id="welcome-heading">Welcome back, Traveller</h1>
+        <p>Your upcoming journeys, saved escapes, and smart travel tools in one calm workspace.</p>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;">
+        <a href="trip-generator.html" class="btn" style="background:#fff;color:var(--primary);">+ Plan New Trip</a>
+        <a href="assistant.html" class="btn" style="background:rgba(255,255,255,0.16);color:#fff;">AI Assistant</a>
+      </div>
+    </section>
+
+    <section class="stats-grid" id="dash-stats"></section>
+
+    <!-- Quick Search -->
+    <div class="card" style="margin-bottom:24px;">
+      <form id="dash-search-form" style="display:flex;gap:10px;flex-wrap:wrap;">
+        <input type="text" id="dash-search-input" class="form-control" style="flex:1;min-width:200px;" placeholder="Quick search destinations (e.g., Rishikesh, Kerala, Jaipur)...">
+        <button type="submit" class="btn btn-primary">Search</button>
+      </form>
+    </div>
+
+    <!-- Upcoming Trips -->
+    <section style="margin-bottom:28px;">
+      <div class="section-head">
+        <h2>Upcoming Trips</h2>
+        <a href="my-trips.html" class="btn btn-outline btn-sm">All Trips</a>
+      </div>
+      <div class="grid-cards" id="dash-upcoming-trips"></div>
+    </section>
+
+    <!-- Saved & Recently Viewed -->
+    <section style="margin-bottom:28px;">
+      <div class="section-head">
+        <h2>Saved Wishlist</h2>
+        <a href="wishlist.html" class="btn btn-outline btn-sm">View Wishlist</a>
+      </div>
+      <div class="horizontal-scroll" id="dash-wishlist"></div>
+    </section>
+
+    <section style="margin-bottom:28px;">
+      <div class="section-head">
+        <h2>Popular & Recently Viewed</h2>
+        <a href="explore.html" class="btn btn-outline btn-sm">Explore More</a>
+      </div>
+      <div class="horizontal-scroll" id="dash-recent"></div>
+    </section>
+  </main>
+
+  <footer id="app-footer"></footer>
+
+  <script type="module">
+    import { initLayout } from '../js/app.js';
+    import { DESTINATIONS } from '../js/data.js';
+    import { getProfile, getTrips, getWishlist, getRecentlyViewed, setActiveTripId } from '../js/storage.js';
+    import { renderDestinationCard, bindWishlistButtons } from '../js/destinations.js';
+    import { formatINR } from '../js/utils.js';
+
+    initLayout('dashboard');
+
+    const profile = getProfile();
+    const trips = getTrips();
+    const wishlistIds = getWishlist();
+    const recentIds = getRecentlyViewed();
+
+    document.getElementById('welcome-heading').textContent = `Welcome back, ${profile.name || 'Explorer'}`;
+
+    const totalEstSpending = trips.reduce((sum, t) => sum + (t.estimatedCost?.total || 0), 0);
+
+    document.getElementById('dash-stats').innerHTML = `
+      <div class="stat-card"><span class="stat-label">Planned Trips</span><span class="stat-value">${trips.length}</span></div>
+      <div class="stat-card"><span class="stat-label">Saved Places</span><span class="stat-value">${wishlistIds.length}</span></div>
+      <div class="stat-card"><span class="stat-label">Est. Total Spend</span><span class="stat-value">${formatINR(totalEstSpending)}</span></div>
+      <div class="stat-card"><span class="stat-label">Preferred Style</span><span class="stat-value" style="font-size:1.15rem;">${profile.travelStyle || 'Couple'}</span></div>
+    `;
+
+    const upcomingEl = document.getElementById('dash-upcoming-trips');
+    if (trips.length === 0) {
+      upcomingEl.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><p>No upcoming trips yet.</p><a href="trip-generator.html" class="btn btn-primary">Create Your First Trip</a></div>`;
+    } else {
+      upcomingEl.innerHTML = trips.slice(0, 3).map(t => `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span class="tag">${t.days} Days • ${t.budgetTier}</span>
+            <span style="font-size:0.82rem;color:var(--muted);">${t.startDate || 'Flexible'}</span>
+          </div>
+          <h3 style="font-size:1.2rem;">${t.destinationName}</h3>
+          <p style="font-size:0.88rem;color:var(--muted);margin:4px 0 12px;">From ${t.origin} • Est. ${formatINR(t.estimatedCost?.total || 0)}</p>
+          <div style="display:flex;gap:8px;">
+            <a href="itinerary.html" class="btn btn-primary btn-sm" data-open-trip="${t.id}">Open Itinerary</a>
+            <a href="budget.html" class="btn btn-outline btn-sm" data-open-trip="${t.id}">Budget</a>
+          </div>
+        </div>
+      `).join('');
+      upcomingEl.querySelectorAll('[data-open-trip]').forEach(a => {
+        a.addEventListener('click', () => setActiveTripId(a.dataset.openTrip));
+      });
+    }
+
+    const wishDest = DESTINATIONS.filter(d => wishlistIds.includes(d.id));
+    const wishEl = document.getElementById('dash-wishlist');
+    wishEl.innerHTML = wishDest.length
+      ? wishDest.map(renderDestinationCard).join('')
+      : `<div class="card"><p style="color:var(--muted);">No saved destinations yet. Explore places to bookmark favorites.</p></div>`;
+    bindWishlistButtons(wishEl);
+
+    const recentDest = DESTINATIONS.filter(d => recentIds.includes(d.id));
+    const displayRecent = recentDest.length ? recentDest : DESTINATIONS.slice(0, 4);
+    const recentEl = document.getElementById('dash-recent');
+    recentEl.innerHTML = displayRecent.map(renderDestinationCard).join('');
+    bindWishlistButtons(recentEl);
+
+    document.getElementById('dash-search-form')?.addEventListener('submit', e => {
+      e.preventDefault();
+      const q = document.getElementById('dash-search-input').value.trim();
+      window.location.href = `explore.html?q=${encodeURIComponent(q)}`;
+    });
+  </script>
+</body>
+</html>

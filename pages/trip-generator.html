@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>AI Trip Generator — TravelMind</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/pages.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <header id="app-header"></header>
+
+  <main class="container page-enter" style="padding-top:20px;max-width:740px;">
+    <div style="margin-bottom:18px;">
+      <span class="tag">Smart Itinerary Engine</span>
+      <h1 style="font-size:1.75rem;margin-top:6px;">Plan Your Trip</h1>
+    </div>
+    <div id="wizard-container"></div>
+  </main>
+
+  <footer id="app-footer"></footer>
+
+  <script type="module">
+    import { initLayout } from '../js/app.js';
+    import { initTripGenerator } from '../js/trip-generator.js';
+    initLayout('generator');
+    initTripGenerator();
+  </script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>TravelMind — Plan Less. Explore More.</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="public-landing">
+  <header id="app-header"></header>
+
+  <main class="page-enter">
+    <!-- Hero Section -->
+    <section class="hero-section">
+      <div class="container">
+        <div class="hero-card">
+          <img class="hero-bg" src="https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=1400&q=85" alt="Scenic lakeside palace in Udaipur">
+          <div class="hero-content">
+            <span class="hero-eyebrow">Smart Travel Architecture • India</span>
+            <h1 class="hero-title">Your Next Adventure Starts Here.</h1>
+            <p class="hero-subtitle">Curated day-by-day itineraries, transparent budget forecasts, and interactive route maps built around how you actually travel.</p>
+            <form class="hero-search-box" id="landing-search-form">
+              <input type="text" id="landing-search-input" class="form-control" placeholder="Search Udaipur, Manali, Goa, Munnar...">
+              <button type="submit" class="btn btn-primary">Plan My Trip</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="landing-section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="tag">Effortless Workflow</span>
+            <h2 style="font-size:1.6rem;margin-top:6px;">How TravelMind Works</h2>
+          </div>
+        </div>
+        <div class="grid-cards">
+          <div class="card">
+            <span class="tag" style="margin-bottom:10px;">01 • Preferences</span>
+            <h3 style="margin-bottom:6px;">Share Your Travel Style</h3>
+            <p style="color:var(--muted);font-size:0.92rem;">Pick your dates, budget comfort tier, companions, and favorite experiences from heritage forts to mountain trails.</p>
+          </div>
+          <div class="card">
+            <span class="tag" style="margin-bottom:10px;">02 • Smart Scoring</span>
+            <h3 style="margin-bottom:6px;">Intelligent Day Pacing</h3>
+            <p style="color:var(--muted);font-size:0.92rem;">Our frontend recommendation engine ranks attractions without repeats and balances morning, afternoon, and evening slots.</p>
+          </div>
+          <div class="card">
+            <span class="tag" style="margin-bottom:10px;">03 • Live Control</span>
+            <h3 style="margin-bottom:6px;">Customize, Map & Export</h3>
+            <p style="color:var(--muted);font-size:0.92rem;">Reorder stops, track real expenses against budget charts, explore routes on OpenStreetMap, and download PDF itineraries.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AI Trip Planning Intro -->
+    <section class="landing-section" style="background:var(--surface-alt);">
+      <div class="container">
+        <div class="two-col-layout">
+          <div>
+            <span class="tag">AI-Powered Trip Planning</span>
+            <h2 style="font-size:1.7rem;margin:10px 0;">Thoughtful Itineraries Without Spreadsheet Stress</h2>
+            <p style="color:var(--muted);margin-bottom:16px;">Instead of generic top-10 lists, TravelMind weighs your trip duration, group size, and spending limit to assemble realistic schedules with estimated transit times and costs.</p>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;">
+              <a href="pages/trip-generator.html" class="btn btn-primary">Plan My Trip</a>
+              <a href="pages/dashboard.html" class="btn btn-outline">Open Dashboard</a>
+            </div>
+          </div>
+          <div class="card">
+            <h3 style="font-size:1.1rem;margin-bottom:10px;">Sample Generated Plan • Udaipur (3 Days)</h3>
+            <div style="display:flex;flex-direction:column;gap:8px;font-size:0.9rem;">
+              <div style="padding:10px;background:var(--bg);border-radius:8px;"><strong>Day 1 Morning:</strong> City Palace Complex (2.5 hrs • Est. ₹800)</div>
+              <div style="padding:10px;background:var(--bg);border-radius:8px;"><strong>Day 1 Evening:</strong> Lake Pichola Sunset Boat Ride (1.5 hrs • Est. ₹1,000)</div>
+              <div style="padding:10px;background:var(--bg);border-radius:8px;"><strong>Budget Fit:</strong> ₹23,400 estimated vs ₹26,000 target</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Popular Destinations -->
+    <section class="landing-section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="tag">Curated Escapes</span>
+            <h2 style="font-size:1.6rem;margin-top:6px;">Popular Destinations</h2>
+          </div>
+          <a href="pages/explore.html" class="btn btn-outline btn-sm">Explore All</a>
+        </div>
+        <div class="grid-cards" id="landing-popular-grid"></div>
+      </div>
+    </section>
+
+    <!-- Testimonials (Clearly labeled sample content) -->
+    <section class="landing-section" style="background:var(--surface-alt);">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="tag">Sample Traveller Stories</span>
+            <h2 style="font-size:1.6rem;margin-top:6px;">Loved by Modern Explorers</h2>
+          </div>
+        </div>
+        <div class="grid-cards">
+          <div class="card">
+            <p style="font-style:italic;margin-bottom:12px;">"Building a 3-day Udaipur schedule took two minutes, and the budget breakdown kept our weekend spending right on target."</p>
+            <strong>Rohan & Priya S.</strong>
+            <div style="font-size:0.82rem;color:var(--muted);">Sample Review • Couple Trip</div>
+          </div>
+          <div class="card">
+            <p style="font-style:italic;margin-bottom:12px;">"Being able to reorder afternoon stops on my phone while travelling through Munnar made the whole trip effortless."</p>
+            <strong>Ananya K.</strong>
+            <div style="font-size:0.82rem;color:var(--muted);">Sample Review • Nature & Photography</div>
+          </div>
+          <div class="card">
+            <p style="font-style:italic;margin-bottom:12px;">"The interactive map and PDF export meant our whole family had the day-wise schedule offline in the mountains."</p>
+            <strong>Vikram D.</strong>
+            <div style="font-size:0.82rem;color:var(--muted);">Sample Review • Family Vacation</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="landing-section">
+      <div class="container">
+        <div class="dash-welcome" style="text-align:center;align-items:center;">
+          <h2 style="color:#fff;font-size:1.8rem;">Ready to Map Out Your Next Journey?</h2>
+          <p style="max-width:520px;">Start with a destination you love or let our smart planner match your travel style.</p>
+          <a href="pages/trip-generator.html" class="btn" style="background:#fff;color:var(--primary);">Plan My Trip Now</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="app-footer"></footer>
+
+  <script type="module">
+    import { initLayout } from './js/app.js';
+    import { DESTINATIONS } from './js/data.js';
+    import { renderDestinationCard, bindWishlistButtons } from './js/destinations.js';
+
+    initLayout('landing');
+
+    const grid = document.getElementById('landing-popular-grid');
+    if (grid) {
+      grid.innerHTML = DESTINATIONS.slice(0, 6).map(renderDestinationCard).join('');
+      bindWishlistButtons(grid);
+    }
+
+    document.getElementById('landing-search-form')?.addEventListener('submit', e => {
+      e.preventDefault();
+      const q = document.getElementById('landing-search-input').value.trim();
+      window.location.href = q ? `pages/explore.html?q=${encodeURIComponent(q)}` : 'pages/trip-generator.html';
+    });
+  </script>
+</body>
+</html>

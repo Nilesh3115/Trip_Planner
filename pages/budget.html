@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Smart Budget Planner — TravelMind</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/pages.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <header id="app-header"></header>
+
+  <main class="container page-enter" style="padding-top:20px;" id="budget-root"></main>
+
+  <footer id="app-footer"></footer>
+
+  <script type="module">
+    import { initLayout } from '../js/app.js';
+    import { initBudgetPage } from '../js/budget.js';
+    initLayout('budget');
+    initBudgetPage();
+  </script>
+</body>
+</html>

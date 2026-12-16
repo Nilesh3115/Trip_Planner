@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Profile & Preferences — TravelMind</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/pages.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <header id="app-header"></header>
+
+  <main class="container page-enter" style="padding-top:20px;max-width:680px;">
+    <div style="margin-bottom:18px;">
+      <span class="tag">Demo Local Authentication</span>
+      <h1 style="font-size:1.75rem;margin-top:6px;">Profile & Preferences</h1>
+    </div>
+
+    <div class="card">
+      <form id="profile-form">
+        <div class="form-group">
+          <label class="form-label" for="prof-name">Full Name</label>
+          <input id="prof-name" class="form-control" type="text" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="prof-email">Email Address</label>
+          <input id="prof-email" class="form-control" type="email" required>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div class="form-group">
+            <label class="form-label" for="prof-style">Preferred Travel Style</label>
+            <select id="prof-style" class="form-control">
+              <option>Solo</option><option>Couple</option><option>Family</option><option>Friends</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="prof-budget">Preferred Budget Tier</label>
+            <select id="prof-budget" class="form-control">
+              <option>Economy</option><option>Standard</option><option>Luxury</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Favorite Categories</label>
+          <div class="chip-group" id="prof-cats"></div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;">
+          <button type="submit" class="btn btn-primary">Save Preferences</button>
+          <button type="button" class="btn btn-danger" id="demo-logout-btn">Demo Logout</button>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <footer id="app-footer"></footer>
+
+  <script type="module">
+    import { initLayout } from '../js/app.js';
+    import { getProfile, saveProfile } from '../js/storage.js';
+    import { showToast } from '../js/utils.js';
+
+    initLayout('profile');
+
+    const ALL_CATS = ['Nature', 'Adventure', 'Historical', 'Beaches', 'Mountains', 'Food'];
+    const profile = getProfile();
+    let selectedCats = profile.favoriteCategories || ['Nature', 'Historical'];
+
+    document.getElementById('prof-name').value = profile.name || '';
+    document.getElementById('prof-email').value = profile.email || '';
+    document.getElementById('prof-style').value = profile.travelStyle || 'Couple';
+    document.getElementById('prof-budget').value = profile.budgetTier || 'Standard';
+
+    const catsEl = document.getElementById('prof-cats');
+    function renderCats() {
+      catsEl.innerHTML = ALL_CATS.map(c => `<button type="button" class="chip ${selectedCats.includes(c) ? 'active' : ''}" data-c="${c}">${c}</button>`).join('');
+      catsEl.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+        const c = b.dataset.c;
+        selectedCats = selectedCats.includes(c) ? selectedCats.filter(x => x !== c) : [...selectedCats, c];
+        renderCats();
+      }));
+    }
+    renderCats();
+
+    document.getElementById('profile-form')?.addEventListener('submit', e => {
+      e.preventDefault();
+      saveProfile({
+        name: document.getElementById('prof-name').value.trim(),
+        email: document.getElementById('prof-email').value.trim(),
+        travelStyle: document.getElementById('prof-style').value,
+        budgetTier: document.getElementById('prof-budget').value,
+        favoriteCategories: selectedCats,
+        loggedIn: true
+      });
+      showToast('Profile preferences saved!');
+    });
+
+    document.getElementById('demo-logout-btn')?.addEventListener('click', () => {
+      showToast('Demo session signed out. Redirecting to landing page...');
+      setTimeout(() => window.location.href = '../index.html', 900);
+    });
+  </script>
+</body>
+</html>

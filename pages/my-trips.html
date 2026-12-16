@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>My Trips — TravelMind</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/pages.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+  <header id="app-header"></header>
+
+  <main class="container page-enter" style="padding-top:20px;">
+    <div class="section-head">
+      <div>
+        <span class="tag">Saved Journeys</span>
+        <h1 style="font-size:1.75rem;margin-top:6px;">My Trips</h1>
+      </div>
+      <a href="trip-generator.html" class="btn btn-primary btn-sm">+ New Trip</a>
+    </div>
+
+    <div class="tabs-bar" id="trips-tabs">
+      <button class="tab-btn active" data-tab="all">All Trips</button>
+      <button class="tab-btn" data-tab="upcoming">Upcoming</button>
+      <button class="tab-btn" data-tab="completed">Completed</button>
+      <button class="tab-btn" data-tab="draft">Saved Drafts</button>
+    </div>
+
+    <div class="grid-cards" id="my-trips-grid"></div>
+  </main>
+
+  <footer id="app-footer"></footer>
+
+  <script type="module">
+    import { initLayout } from '../js/app.js';
+    import { getTrips, saveTrip, deleteTrip, setActiveTripId } from '../js/storage.js';
+    import { exportTripPDF } from '../js/itinerary.js';
+    import { formatINR, showToast } from '../js/utils.js';
+
+    initLayout('trips');
+    let filterStatus = 'all';
+
+    function renderTrips() {
+      const all = getTrips();
+      const filtered = filterStatus === 'all' ? all : all.filter(t => (t.status || 'upcoming') === filterStatus);
+      const grid = document.getElementById('my-trips-grid');
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><h3>No trips in this category</h3><a href="trip-generator.html" class="btn btn-primary">Plan a Trip</a></div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(t => `
+        <article class="card" style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="tag">${t.status || 'upcoming'}</span>
+            <span style="font-size:0.82rem;color:var(--muted);">${t.days} Days</span>
+          </div>
+          <h3 style="font-size:1.25rem;">${t.destinationName}</h3>
+          <p style="font-size:0.88rem;color:var(--muted);">From ${t.origin} • ${t.travelStyle} • Est. ${formatINR(t.estimatedCost?.total || 0)}</p>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:10px;border-top:1px solid var(--border);">
+            <a href="itinerary.html" class="btn btn-primary btn-sm" data-edit="${t.id}">Open / Edit</a>
+            <button class="btn btn-secondary btn-sm" data-dup="${t.id}">Duplicate</button>
+            <button class="btn btn-outline btn-sm" data-pdf="${t.id}">PDF</button>
+            <button class="btn btn-danger btn-sm" data-del="${t.id}">Delete</button>
+          </div>
+        </article>
+      `).join('');
+
+      grid.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => setActiveTripId(b.dataset.edit)));
+      grid.querySelectorAll('[data-dup]').forEach(b => b.addEventListener('click', () => {
+        const orig = all.find(x => x.id === b.dataset.dup);
+        if (orig) {
+          const copy = JSON.parse(JSON.stringify(orig));
+          copy.id = 'trip-' + Date.now();
+          copy.destinationName = orig.destinationName + ' (Copy)';
+          saveTrip(copy);
+          showToast('Trip duplicated');
+          renderTrips();
+        }
+      }));
+      grid.querySelectorAll('[data-pdf]').forEach(b => b.addEventListener('click', () => {
+        const tr = all.find(x => x.id === b.dataset.pdf);
+        if (tr) exportTripPDF(tr);
+      }));
+      grid.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => {
+        deleteTrip(b.dataset.del);
+        showToast('Trip deleted');
+        renderTrips();
+      }));
+    }
+
+    document.querySelectorAll('[data-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterStatus = btn.dataset.tab;
+        document.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('active', x === btn));
+        renderTrips();
+      });
+    });
+
+    renderTrips();
+  </script>
+</body>
+</html>

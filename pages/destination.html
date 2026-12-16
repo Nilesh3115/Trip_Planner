@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Destination Details — TravelMind</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/pages.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <header id="app-header"></header>
+
+  <main class="container page-enter" style="padding-top:20px;" id="dest-detail-root"></main>
+
+  <footer id="app-footer"></footer>
+
+  <script type="module">
+    import { initLayout } from '../js/app.js';
+    import { DESTINATIONS } from '../js/data.js';
+    import { addRecentlyViewed, getWishlist, toggleWishlist } from '../js/storage.js';
+    import { renderDestinationCard, bindWishlistButtons } from '../js/destinations.js';
+    import { formatINR, getParam, showToast } from '../js/utils.js';
+
+    initLayout('explore');
+
+    const id = getParam('id') || 'udaipur';
+    const dest = DESTINATIONS.find(d => d.id === id) || DESTINATIONS[0];
+    addRecentlyViewed(dest.id);
+
+    const root = document.getElementById('dest-detail-root');
+    const isFav = getWishlist().includes(dest.id);
+    const related = DESTINATIONS.filter(d => d.id !== dest.id && (d.category === dest.category || d.region === dest.region)).slice(0, 3);
+
+    root.innerHTML = `
+      <div style="margin-bottom:14px;">
+        <a href="explore.html" style="font-size:0.9rem;color:var(--primary);font-weight:600;">← Back to Explore</a>
+      </div>
+
+      <div class="two-col-layout">
+        <div>
+          <div class="gallery-grid">
+            <img id="main-gallery-img" class="gallery-main" src="${dest.images[0]}" alt="${dest.name}">
+            <div class="gallery-thumbs">
+              ${dest.images.map((img, i) => `<img src="${img}" alt="${dest.name} view ${i+1}" class="${i === 0 ? 'active' : ''}" data-thumb="${img}">`).join('')}
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:20px;">
+            <span class="tag">${dest.category} • ${dest.region}</span>
+            <h1 style="font-size:1.9rem;margin:8px 0 4px;">${dest.name}, ${dest.location}</h1>
+            <p style="color:var(--muted);margin-bottom:16px;">${dest.description}</p>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;">
+              <a href="trip-generator.html?dest=${dest.id}" class="btn btn-primary">Plan a Trip Here</a>
+              <button class="btn btn-outline" id="detail-wish-btn">${isFav ? '♥ Saved in Wishlist' : '♡ Add to Wishlist'}</button>
+            </div>
+          </div>
+
+          <h2 style="font-size:1.35rem;margin-bottom:12px;">Popular Attractions & Activities</h2>
+          <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:24px;">
+            ${dest.attractions.map(a => `
+              <div class="card" style="display:flex;gap:14px;align-items:center;">
+                <img src="${a.image}" alt="${a.name}" style="width:92px;height:78px;border-radius:10px;flex-shrink:0;">
+                <div>
+                  <span class="tag" style="margin-bottom:4px;">${a.category}</span>
+                  <h3 style="font-size:1.05rem;">${a.name}</h3>
+                  <p style="font-size:0.86rem;color:var(--muted);">${a.desc}</p>
+                  <div style="font-size:0.82rem;font-weight:600;margin-top:4px;">Est. Visit: ${a.duration} hrs • Entry/Activity: ${formatINR(a.cost)}</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <aside>
+          <div class="card" style="margin-bottom:16px;">
+            <h3 style="font-size:1.15rem;margin-bottom:12px;">Trip Essentials</h3>
+            <div style="display:flex;flex-direction:column;gap:10px;font-size:0.92rem;">
+              <div style="display:flex;justify-content:space-between;"><span>Est. Daily Budget:</span><strong>~${formatINR(dest.dailyBudget)}/person</strong></div>
+              <div style="display:flex;justify-content:space-between;"><span>Best Time to Visit:</span><strong>${dest.season}</strong></div>
+              <div style="display:flex;justify-content:space-between;"><span>Ideal Duration:</span><strong>${dest.avgDuration} Days</strong></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 style="font-size:1.15rem;margin-bottom:10px;">Smart Travel Tips</h3>
+            <ul style="padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:0.9rem;color:var(--muted);">
+              ${dest.tips.map(t => `<li>${t}</li>`).join('')}
+            </ul>
+          </div>
+        </aside>
+      </div>
+
+      <section style="margin-top:28px;">
+        <h2 style="font-size:1.35rem;margin-bottom:14px;">Related Destinations</h2>
+        <div class="grid-cards" id="related-grid">
+          ${related.map(renderDestinationCard).join('')}
+        </div>
+      </section>
+    `;
+
+    document.querySelectorAll('[data-thumb]').forEach(img => {
+      img.addEventListener('click', () => {
+        document.getElementById('main-gallery-img').src = img.dataset.thumb;
+        document.querySelectorAll('[data-thumb]').forEach(x => x.classList.remove('active'));
+        img.classList.add('active');
+      });
+    });
+
+    document.getElementById('detail-wish-btn')?.addEventListener('click', e => {
+      const added = toggleWishlist(dest.id);
+      e.target.textContent = added ? '♥ Saved in Wishlist' : '♡ Add to Wishlist';
+      showToast(added ? 'Added to Wishlist' : 'Removed from Wishlist');
+    });
+
+    bindWishlistButtons(document.getElementById('related-grid'));
+  </script>
+</body>
+</html>

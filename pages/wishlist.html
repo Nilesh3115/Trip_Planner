@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Wishlist — TravelMind</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/pages.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <header id="app-header"></header>
+
+  <main class="container page-enter" style="padding-top:20px;">
+    <div class="section-head">
+      <div>
+        <span class="tag">Bookmarked Escapes</span>
+        <h1 style="font-size:1.75rem;margin-top:6px;">Saved Wishlist</h1>
+      </div>
+      <a href="explore.html" class="btn btn-outline btn-sm">Discover More</a>
+    </div>
+
+    <div class="grid-cards" id="wishlist-grid"></div>
+  </main>
+
+  <footer id="app-footer"></footer>
+
+  <script type="module">
+    import { initLayout } from '../js/app.js';
+    import { DESTINATIONS } from '../js/data.js';
+    import { getWishlist } from '../js/storage.js';
+    import { renderDestinationCard, bindWishlistButtons } from '../js/destinations.js';
+
+    initLayout('wishlist');
+
+    function renderWishlist() {
+      const ids = getWishlist();
+      const items = DESTINATIONS.filter(d => ids.includes(d.id));
+      const grid = document.getElementById('wishlist-grid');
+
+      if (items.length === 0) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><h3>Your wishlist is empty</h3><p style="color:var(--muted);">Save destinations while exploring to compare and plan trips later.</p><a href="explore.html" class="btn btn-primary">Explore Destinations</a></div>`;
+        return;
+      }
+
+      grid.innerHTML = items.map(renderDestinationCard).join('');
+      bindWishlistButtons(grid);
+      grid.querySelectorAll('[data-fav-id]').forEach(btn => {
+        btn.addEventListener('click', () => setTimeout(renderWishlist, 60));
+      });
+    }
+
+    renderWishlist();
+  </script>
+</body>
+</html>
